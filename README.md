@@ -48,6 +48,14 @@
 - `GlobalProxy` 分别读取 Telegram、GitHub、Steam、社交媒体、Google 和 GFW 规则，合并去重后仍只发布一个 `GlobalProxy.list`。AI 和 TikTok 保留现有补充规则，按上表顺序优先匹配。
 - [分流测试](scripts/routes.json) 按表中顺序检查各域名首次命中的业务规则。插件、DNS 和真实网络连通性需在设备上另行验证。
 
+### GitHub Actions
+
+[Update rules](https://github.com/iknowzxc/proxy_rule/actions/workflows/update-rules.yml) 计划每天北京时间 04:17 运行。推送相关文件时只做检查。手动运行默认也只检查，勾选 `publish` 才允许写入 `main`。
+
+1. 下载并检查上游，默认走 GitHub Raw，失败后重试并尝试同一仓库的 jsDelivr 地址。空文件、错误页面、无法解析的规则、数量低于基线 80% 或高于 125% 都会阻止发布。
+2. 合并并应用例外，检查分流顺序、流媒体冲突和 Mihomo 配置。查看运行摘要中的增删明细。关键词、IP 网段、受保护的共享域和大批量变更需要人工复核。AI 和 TikTok 的删除以及未经认可的新域名也会暂停发布。
+3. 仅定时任务或明确勾选发布的手动任务可以提交九份生成文件。无变化则跳过，遇到并发提交则停止。发布后由客户端按原有订阅周期更新。
+
 ### 本地检查
 
 在仓库根目录执行以下命令。生成器只依赖 Python 标准库，第二步需要能执行 `mihomo`。输出单独写入 `candidate/`，不会替换订阅。
