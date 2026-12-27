@@ -1,0 +1,79 @@
+name: Update rules
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/**', 'overrides/**', '.github/workflows/update-rules.yml', 'README.md', '*.list']
+  schedule:
+    - cron: '17 20 * * *'  # 04:17 Asia/Shanghai
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish validated changes to main
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: update-rules-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Unit tests and README order
+        run: env -u GITHUB_STEP_SUMMARY python3 -B -m unittest discover -s scripts
+      - name: Verify Mihomo v1.19.36
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --location --silent --show-error --retry 3 --max-time 90 -o mihomo.gz \
+            https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-linux-amd64-compatible-v1.19.36.gz
+          printf '%s  mihomo.gz\n' fd5dffb1d8b3a9428fc63b42dc31c7620165cb46a76e0fe313eb1d41ef4d0f69 | sha256sum -c -
+          gzip -dc mihomo.gz > mihomo
+          chmod +x mihomo
+      - name: Build and validate all providers
+        run: python3 -B scripts/build.py --output candidate --mihomo "$RUNNER_TEMP/mihomo"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: candidate
+          path: candidate/*.list
+          if-no-files-found: error
+          retention-days: 3
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publish))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: candidate
+          path: candidate
+      - name: Commit only generated lists if main is unchanged
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(AI.list TikTok.list SteamCN.list OneDrive.list iCloud.list Apple.list Microsoft.list Speedtest.list GlobalProxy.list)
+          for file in "${files[@]}"; do
+            test -s "candidate/$file" && test ! -L "candidate/$file" || exit 1
+            cp -- "candidate/$file" "$file"
+          done
+          git add -- "${files[@]}"
+          git diff --cached --check
+          git diff --cached --name-only
+          if git diff --cached --quiet; then
+            printf 'No changes.\n' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: refresh shared rule lists'
+          git push origin HEAD:refs/heads/main
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)"
