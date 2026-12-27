@@ -23,7 +23,7 @@
 - Loon 用远程规则订阅，Mihomo 的 `rule-providers` 使用 `behavior: classical` 和 `format: text`。
 - 先匹配 OneDrive，再匹配 Microsoft。iCloud 放在 Apple 前面。SteamDownload、SteamCN 和其他专用规则放在 GlobalProxy 前面。
 - GlobalProxy 排除了已识别的 Netflix、Disney+、Spotify 和 YouTube 专用条目。共享域名及 IP 仍可能匹配其他规则。最终出口取决于客户端的剩余规则和兜底策略。
-- 旧版订阅路径暂时保留。`Trading.list` 与旧版 `trading.list` 的内容相同，在大小写不敏感的文件系统上会共用一个工作区文件。
+- 旧版订阅仍引用 `direct.yaml`、`steam_download.yaml` 和 `trading.yaml`，因此保留这三个兼容文件。新配置统一使用上表中的 `.list` 文件。
 
 ## 规则来源
 
