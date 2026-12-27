@@ -1,7 +1,0 @@
-# NAME: Direct
-# DESC: Rules for direct domains
-payload:
-  - DOMAIN-SUFFIX,nanyangpt.com
-  - DOMAIN-SUFFIX,xmancdn.net
-  - DOMAIN-SUFFIX,hobot.cc
-  - DOMAIN-SUFFIX,horizon.auto

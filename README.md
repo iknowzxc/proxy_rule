@@ -39,11 +39,11 @@
 ## 使用说明
 
 - Loon 订阅远程规则，Mihomo 的 `rule-providers` 使用 `behavior: classical` 和 `format: text`。文件内仅包含匹配条件，策略组在客户端指定。
-- 旧版订阅仍引用 `direct.yaml`、`steam_download.yaml` 和 `trading.yaml`，因此保留这三个兼容文件。新配置统一使用上表中的 `.list` 文件。
+- 统一订阅上表中的 `.list` 文件。旧配置中的个人直连、Steam 下载和交易规则分别迁移到 `MyDirect.list`、`SteamDownload.list` 和 `Trading.list`。
 
 ## 规则维护
 
-- 直接编辑 `MyDirect.list`、`MyGlobal.list`、`Trading.list`、`SteamDownload.list`。生成器不会改写这四份文件或旧版 YAML。
+- 直接编辑 `MyDirect.list`、`MyGlobal.list`、`Trading.list`、`SteamDownload.list`。生成器不会改写这四份文件。
 - 另外九份从 [上游清单](scripts/sources.json) 生成。在 [overrides](overrides) 中编辑同名 JSON，`add` 用于补充，`remove` 用于排除。两项都写完整规则行，不带策略名。
 - `GlobalProxy` 分别读取 Telegram、GitHub、Steam、社交媒体、Google 和 GFW 规则，合并去重后仍只发布一个 `GlobalProxy.list`。AI 和 TikTok 保留现有补充规则，按上表顺序优先匹配。
 - [分流测试](scripts/routes.json) 按表中顺序检查各域名首次命中的业务规则。插件、DNS 和真实网络连通性需在设备上另行验证。
