@@ -28,17 +28,18 @@
 - `OneDrive` 先于 `Microsoft`，`iCloud` 先于 `Apple`。这样可以单独切换云服务的出口。
 - `GlobalProxy` 最后匹配 Telegram、GitHub、社交媒体、Google、Steam 国际服务和其他通用代理域名。已识别的 Netflix、Disney+、Spotify 和 YouTube 专用规则不纳入该列表。
 
-表中只列业务规则。局域网、广告拦截、国内地址和插件等规则由各客户端单独处理。所有规则均未命中时走 `Final`，可选 DIRECT / 美国 / 新加坡 / 日本 / 香港 / 手动，默认直连。
+表中只列业务规则。局域网、广告拦截、国内地址和插件等规则由各客户端单独处理。所有规则均未命中时走 `Final`，按美国 / 新加坡 / 日本 / 香港 / 手动的顺序列出，默认美国。`Final` 与 `PROXY` 分别手选，切换其中一个不会改变另一个。
 
 ### 地区与节点
 
 - **美国** 按顺序故障转移，优先使用 PanStar 美国（VLESS → Hysteria 2），不可用时切到 FC 美国。
-- **新加坡、日本、香港** 分别使用对应地区的 FC 测速组。四个 FC 地区组的测速容差均为 100 ms。
+- **新加坡、日本、香港** 和美国一样使用 `fallback`，各自只有同地区的 FC 测速组，组内节点由测速决定。整个地区不可用时不会自动切换到其他地区。四个 FC 地区组的测速容差均为 100 ms。
 - **手动** 可直接选择节点，过滤流量和到期提示。两端各自测速并保存选择。
 
 ## 使用说明
 
 - Loon 订阅远程规则，Mihomo 的 `rule-providers` 使用 `behavior: classical` 和 `format: text`。文件内仅包含匹配条件，策略组在客户端指定。
+- Mihomo 通过 `美国` 组下载上表的 13 份规则，与 `PROXY` 的手动选择无关。两条备用 DNS 仍走 `PROXY`。
 - 统一订阅上表中的 `.list` 文件。旧配置中的个人直连、Steam 下载和交易规则分别迁移到 `MyDirect.list`、`SteamDownload.list` 和 `Trading.list`。
 
 ## 规则维护
