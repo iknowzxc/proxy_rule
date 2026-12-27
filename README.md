@@ -7,39 +7,39 @@
 | 分流规则 | 策略组名称 | 策略组功能（均为手动选择） |
 | --- | --- | --- |
 | [MyDirect.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/MyDirect.list) | DIRECT | — |
-| [MyGlobal.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/MyGlobal.list) | PROXY | 美国 / 新加坡 / 日本 / 香港 / 手动 |
-| [AI.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/AI.list) | AI | 美国 / 新加坡 / 日本 / 香港 / 手动 |
-| [Trading.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/Trading.list) | Trading | 美国 / 新加坡 / 日本 / 香港 / 手动 |
-| [TikTok.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/TikTok.list) | TikTok | 美国 / 新加坡 / 日本 / 香港 / 手动 |
+| [MyGlobal.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/MyGlobal.list) | PROXY | 从全部有效节点中手动选择 |
+| [AI.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/AI.list) | AI | 美国 / 新加坡 / 日本 / 香港 / PROXY |
+| [Trading.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/Trading.list) | Trading | 美国 / 新加坡 / 日本 / 香港 / PROXY |
+| [TikTok.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/TikTok.list) | TikTok | 美国 / 新加坡 / 日本 / 香港 / PROXY |
 | [SteamDownload.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/SteamDownload.list) | DIRECT | — |
 | [SteamCN.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/SteamCN.list) | DIRECT | — |
-| [OneDrive.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/OneDrive.list) | OneDrive | DIRECT / 美国 / 新加坡 / 日本 / 香港 / 手动 |
-| [iCloud.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/iCloud.list) | iCloud | DIRECT / 美国 / 新加坡 / 日本 / 香港 / 手动 |
-| [Apple.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/Apple.list) | Apple | DIRECT / 美国 / 新加坡 / 日本 / 香港 / 手动 |
-| [Microsoft.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/Microsoft.list) | Microsoft | DIRECT / 美国 / 新加坡 / 日本 / 香港 / 手动 |
-| [Speedtest.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/Speedtest.list) | Speedtest | DIRECT / 美国 / 新加坡 / 日本 / 香港 / 手动 |
+| [OneDrive.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/OneDrive.list) | OneDrive | DIRECT / 美国 / 新加坡 / 日本 / 香港 / PROXY |
+| [iCloud.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/iCloud.list) | iCloud | DIRECT / 美国 / 新加坡 / 日本 / 香港 / PROXY |
+| [Apple.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/Apple.list) | Apple | DIRECT / 美国 / 新加坡 / 日本 / 香港 / PROXY |
+| [Microsoft.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/Microsoft.list) | Microsoft | DIRECT / 美国 / 新加坡 / 日本 / 香港 / PROXY |
+| [Speedtest.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/Speedtest.list) | Speedtest | DIRECT / 美国 / 新加坡 / 日本 / 香港 / PROXY |
 | [GlobalProxy.list](https://raw.githubusercontent.com/iknowzxc/proxy_rule/main/GlobalProxy.list) | PROXY | 与 MyGlobal 共用 PROXY |
 
 ### 匹配优先级
 
 - 个人例外最先匹配。`MyDirect` 强制直连，`MyGlobal` 和末尾的 `GlobalProxy` 共用同一个 `PROXY` 选择。
-- `AI`、`Trading`、`TikTok` 各自记住出口。切换 `PROXY` 不会改变这三个组的选择。AI 专用域名先于 Microsoft 和 Google 通用规则匹配。
+- `AI`、`Trading`、`TikTok` 各自记住出口。只有选中 `PROXY` 的组才跟随它切换节点。AI 专用域名先于 Microsoft 和 Google 通用规则匹配。
 - Steam 下载和国内服务优先直连。`dl.steam.clngaa.com` 命中 `SteamDownload`，`cm.steampowered.com` 命中 `SteamCN`，国际商店 `store.steampowered.com` 命中 `GlobalProxy`。
 - `OneDrive` 先于 `Microsoft`，`iCloud` 先于 `Apple`。这样可以单独切换云服务的出口。
 - `GlobalProxy` 最后匹配 Telegram、GitHub、社交媒体、Google、Steam 国际服务和其他通用代理域名。已识别的 Netflix、Disney+、Spotify 和 YouTube 专用规则不纳入该列表。
 
-表中只列业务规则。局域网、广告拦截、国内地址和插件等规则由各客户端单独处理。所有规则均未命中时走 `Final`，按美国 / 新加坡 / 日本 / 香港 / 手动的顺序列出，默认美国。`Final` 与 `PROXY` 分别手选，切换其中一个不会改变另一个。
+表中只列业务规则。局域网、广告拦截、国内地址和插件等规则由各客户端单独处理。未命中任何规则的流量走 `Final`，手选顺序为美国 / 新加坡 / 日本 / 香港 / PROXY / DIRECT，默认美国。将 `Final` 切到 `DIRECT` 时，`MyGlobal` 和 `GlobalProxy` 仍走 `PROXY`。
 
 ### 地区与节点
 
 - **美国** 按顺序故障转移，优先使用 PanStar 美国（VLESS → Hysteria 2），不可用时切到 FC 美国。
 - **新加坡、日本、香港** 和美国一样使用 `fallback`，各自只有同地区的 FC 测速组，组内节点由测速决定。整个地区不可用时不会自动切换到其他地区。四个 FC 地区组的测速容差均为 100 ms。
-- **手动** 可直接选择节点，过滤流量和到期提示。两端各自测速并保存选择。
+- **PROXY** 可手动指定单个节点，过滤流量、到期等提示。两端各自保存选择。直接选定节点后，该节点不可用时需手动切换。
 
 ## 使用说明
 
 - Loon 订阅远程规则，Mihomo 的 `rule-providers` 使用 `behavior: classical` 和 `format: text`。文件内仅包含匹配条件，策略组在客户端指定。
-- Mihomo 通过 `美国` 组下载上表的 13 份规则，与 `PROXY` 的手动选择无关。两条备用 DNS 仍走 `PROXY`。
+- Mihomo 通过 `美国` 组下载上表的 13 份规则，两条备用 DNS 也走 `美国`。切换 `PROXY` 或 `Final` 不会改变这两项设置。
 - 统一订阅上表中的 `.list` 文件。旧配置中的个人直连、Steam 下载和交易规则分别迁移到 `MyDirect.list`、`SteamDownload.list` 和 `Trading.list`。
 
 ## 规则维护
