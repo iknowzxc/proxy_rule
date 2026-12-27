@@ -41,13 +41,31 @@
 - Loon 订阅远程规则，Mihomo 的 `rule-providers` 使用 `behavior: classical` 和 `format: text`。文件内仅包含匹配条件，策略组在客户端指定。
 - 旧版订阅仍引用 `direct.yaml`、`steam_download.yaml` 和 `trading.yaml`，因此保留这三个兼容文件。新配置统一使用上表中的 `.list` 文件。
 
+## 规则维护
+
+- 直接编辑 `MyDirect.list`、`MyGlobal.list`、`Trading.list`、`SteamDownload.list`。生成器不会改写这四份文件或旧版 YAML。
+- 另外九份从 [上游清单](scripts/sources.json) 生成。在 [overrides](overrides) 中编辑同名 JSON，`add` 用于补充，`remove` 用于排除。两项都写完整规则行，不带策略名。
+- `GlobalProxy` 分别读取 Telegram、GitHub、Steam、社交媒体、Google 和 GFW 规则，合并去重后仍只发布一个 `GlobalProxy.list`。AI 和 TikTok 保留现有补充规则，按上表顺序优先匹配。
+- [分流测试](scripts/routes.json) 按表中顺序检查各域名首次命中的业务规则。插件、DNS 和真实网络连通性需在设备上另行验证。
+
+### 本地检查
+
+在仓库根目录执行以下命令。生成器只依赖 Python 标准库，第二步需要能执行 `mihomo`。输出单独写入 `candidate/`，不会替换订阅。
+
+```sh
+python3 -B -m unittest discover -s scripts
+python3 -B scripts/build.py --output candidate --mihomo mihomo
+```
+
 ## 规则来源
 
-这是手动整理的静态版本。MyDirect 合并原直连和脉脉规则，MyGlobal 合并原代理和 Catbox 规则。Trading 和 SteamDownload 沿用仓库原有内容。
+MyDirect 合并原直连和脉脉规则，MyGlobal 合并原代理和 Catbox 规则。Trading 和 SteamDownload 沿用仓库原有内容。
 
-其余列表从已有订阅与以下上游整理，做了分类、去重、兼容性过滤和例外处理。保留原作者的许可和署名。
+以下来源经分类、去重、兼容性过滤和例外处理，保留原作者的许可和署名。
 
 - [blackmatrix7 / ios_rule_script](https://github.com/blackmatrix7/ios_rule_script) 提供 Apple、Microsoft、iCloud、OneDrive、Steam、Speedtest 及其他服务规则。见 [GPL v2](LICENSES/GPL-2.0.txt)。
 - [Loyalsoldier / clash-rules](https://github.com/Loyalsoldier/clash-rules) 提供 GFW、Google、iCloud 和 Telegram 网段等规则。见 [GPL v3](LICENSES/GPL-3.0.txt)。
 - [ACL4SSR / ProxyGFWlist](https://github.com/ACL4SSR/ACL4SSR/blob/master/Clash/ProxyGFWlist.list) 提供综合代理规则。
 - [dorokuma / mihomo-rules](https://github.com/dorokuma/mihomo-rules) 和 [可莉的 Loon 规则](https://kelee.one/) 提供 AI、TikTok 等分类的部分匹配条件。
+- [MetaCubeX / meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat) 提供 AI、TikTok 分类。见 [GPL v3](LICENSES/GPL-3.0.txt)。
+- [Sukka / Surge](https://github.com/SukkaW/Surge) 提供 [AIGC 规则](https://github.com/SukkaLab/ruleset.skk.moe/blob/master/List/non_ip/ai.conf)。见 [AGPL v3](LICENSES/AGPL-3.0.txt)。

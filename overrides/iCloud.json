@@ -1,0 +1,8 @@
+{
+  "add": [
+    "DOMAIN-SUFFIX,icloud.com.edgekey.net"
+  ],
+  "remove": [
+    "DOMAIN-SUFFIX,cdn-apple.com"
+  ]
+}

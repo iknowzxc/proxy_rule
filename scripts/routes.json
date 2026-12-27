@@ -1,0 +1,61 @@
+{
+  "MyDirect": [
+    "maimai.cn"
+  ],
+  "MyGlobal": [
+    "catbox.moe"
+  ],
+  "AI": [
+    "chatgpt.com",
+    "claude.ai",
+    "gemini.google.com",
+    "api.githubcopilot.com",
+    "openai-api.arkoselabs.com",
+    "chat.openai.com.cdn.cloudflare.net",
+    "geminiweb-pa.clients.google.com",
+    "geminiweb-pa.clients6.google.com",
+    "notebooklm-pa.googleapis.com",
+    "notebooklm.googleapis.com"
+  ],
+  "Trading": [
+    "www.futunn.com"
+  ],
+  "TikTok": [
+    "www.tiktok.com",
+    "tiktok-minis.com",
+    "tiktok-row.net",
+    "tiktokeu-cdn.com",
+    "tiktokminis.us",
+    "tiktokrow-cdn.com",
+    "tiktokvapp.com",
+    "tiktokw.eu",
+    "ttcdn-us.com"
+  ],
+  "SteamDownload": [
+    "dl.steam.clngaa.com"
+  ],
+  "SteamCN": [
+    "cm.steampowered.com"
+  ],
+  "OneDrive": [
+    "onedrive.live.com"
+  ],
+  "iCloud": [
+    "www.icloud.com"
+  ],
+  "Apple": [
+    "appleid.cdn-apple.com"
+  ],
+  "Microsoft": [
+    "www.microsoft.com"
+  ],
+  "Speedtest": [
+    "www.speedtest.net"
+  ],
+  "GlobalProxy": [
+    "www.google.com",
+    "github.com",
+    "t.me",
+    "store.steampowered.com"
+  ]
+}
