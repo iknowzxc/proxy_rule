@@ -65,7 +65,8 @@ class Tests(unittest.TestCase):
         rows = re.findall(r'^\| \[(\w+)\.list\]\([^)]+\) \| (\w+) \|', doc, re.M)
         self.assertEqual([k for k, _ in rows], b.ORDER)
         self.assertEqual([g for _, g in rows],
-                         'DIRECT PROXY AI Trading TikTok DIRECT DIRECT OneDrive iCloud Apple Microsoft Speedtest PROXY'.split())
+                         'DIRECT Global AI Trading TikTok DIRECT DIRECT OneDrive iCloud Apple Microsoft Speedtest Global'.split())
+        self.assertNotRegex(doc, r'(?<![A-Za-z0-9_])PROXY(?![A-Za-z0-9_])')
         self.assertEqual(list(b.ROUTES), b.ORDER)
 
     def test_generation(self):
