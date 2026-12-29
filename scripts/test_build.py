@@ -19,6 +19,32 @@ class Tests(unittest.TestCase):
         self.assertEqual(b.parse('Apple', 'DOMAIN,ok.net\nPROCESS-NAME,skip\nIP-ASN,123'),
                          {'DOMAIN,ok.net'})
 
+    def test_quoted_payloads(self):
+        import build as b
+        for name in ('LGoogle', 'GFW'):
+            with self.subTest(source=name):
+                self.assertEqual(b.parse(name, 'payload:\n  - "+.Test.org"\n  - \'www.example.net\''),
+                                 {'DOMAIN-SUFFIX,test.org', 'DOMAIN,www.example.net'})
+        self.assertEqual(b.parse('TG', 'payload:\n  - "91.105.192.0/23"\n  - "2001:db8::/32"'),
+                         {'IP-CIDR,91.105.192.0/23,no-resolve', 'IP-CIDR6,2001:db8::/32,no-resolve'})
+
+    def test_invalid_payloads(self):
+        import build as b
+        for item in ('"example.org\'', '\'example.org"', '"example.org', 'example.org',
+                     '""', '"example.org" extra', '"example.org,DIRECT"'):
+            with self.subTest(item=item), self.assertRaises(ValueError):
+                b.parse('GFW', f'payload:\n  - {item}')
+        with self.assertRaises(ValueError):
+            b.parse('TG', 'payload:\n  - "91.105.192.0/99"')
+
+    def test_stitch_exclusions_preserve_ai_review(self):
+        import build as b
+        incoming = {'DOMAIN,stitch.googleapis.com', 'DOMAIN-SUFFIX,stitch.google.com',
+                    'DOMAIN-SUFFIX,stitch.withgoogle.com'}
+        old = b.current()['AI']
+        self.assertFalse(b.adjust('AI', incoming) & incoming)
+        self.assertTrue(b.review('AI', old, old | {'DOMAIN,unknown-service.googleapis.com'}))
+
     def test_existing_lists(self):
         import build as b
         for k in b.ORDER:

@@ -33,10 +33,10 @@ def parse(name, text, trusted=False):
         raise ValueError(f'{name} missing payload')
     for row in rows:
         if payload:
-            m = re.fullmatch(r"- '([^']+)'", row)
+            m = re.fullmatch(r"""- (['"])([^'"]+)\1""", row)
             if not m:
                 raise ValueError(f'{name} invalid payload item')
-            item = m[1]
+            item = m[2]
             if name == 'TG':
                 row = ('IP-CIDR6,' if ':' in item else 'IP-CIDR,') + item
             else:
