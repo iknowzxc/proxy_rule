@@ -71,7 +71,8 @@ class Tests(unittest.TestCase):
         old['GlobalProxy'].add('DOMAIN-SUFFIX,overlap.example')
         inputs['GFW'] = old['GlobalProxy'] | {'DOMAIN,extra.example.org'}
         inputs['Microsoft'] = old['Microsoft'] | {'DOMAIN-SUFFIX,pending-ai.example'}
-        with patch('build.report') as log, tempfile.TemporaryDirectory() as temp:
+        with patch.dict('os.environ', GITHUB_ACTIONS='true'), patch('builtins.print') as log, \
+                tempfile.TemporaryDirectory() as temp:
             result = b.generate(inputs, old)
             self.assertEqual(result['AI'], old['AI'])
             self.assertEqual(result['TikTok'], old['TikTok'])
@@ -79,6 +80,8 @@ class Tests(unittest.TestCase):
             self.assertIn('DOMAIN-SUFFIX,overlap.example', result['GlobalProxy'])
             b.stage(old, result, Path(temp))
             self.assertIn('DOMAIN,extra.example.org', (Path(temp) / 'GlobalProxy.list').read_text('utf8'))
+            warnings = [c.args[0] for c in log.call_args_list if c.args[0].startswith('::warning::')]
+            self.assertEqual(len(warnings), 2)
             for item in pending | {'DOMAIN-SUFFIX,nottiktok.example.com'}:
                 self.assertIn(item, str(log.call_args_list))
 
