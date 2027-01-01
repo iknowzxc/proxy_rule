@@ -102,8 +102,8 @@ def load(name, text, baseline):
     return rules
 
 
-def review(name, old, new):
-    reasons = []
+def assess(name, old, new):
+    reasons, pending = [], []
     if len(old ^ new) > max(5, min(150, len(old) // 5)):
         reasons.append('large change')
     if name in SPECIAL and old - new:
@@ -116,8 +116,13 @@ def review(name, old, new):
             # Unknown service domains and shared parent domains need review.
             known = name == 'AI' and host.endswith(('.openai.com', '.claude.ai', '.chatgpt.com'))
             if not known and host not in ROUTES[name]:
-                reasons.append(rule)
-    return reasons
+                pending.append(rule)
+    return reasons, pending
+
+
+def review(name, old, new):
+    blockers, pending = assess(name, old, new)
+    return blockers + pending
 
 
 def domains(rows):
@@ -151,6 +156,27 @@ def source_map():
     return json.loads((ROOT / 'scripts/sources.json').read_text('utf8'))
 
 
+def service_candidates(name, old, incoming):
+    blockers, pending = assess(name, old, incoming)
+    if blockers:
+        # Keep the full diff for stage() to reject, even for a large batch of duplicates.
+        return incoming
+    # Only a retained suffix in the same list can make a new rule redundant.
+    suffixes = {s for s in old & incoming if s.startswith('DOMAIN-SUFFIX,')}
+    redundant = {s for s in incoming - old if s.startswith(('DOMAIN,', 'DOMAIN-SUFFIX,'))
+                 and matches(suffixes, s.split(',')[1])}
+    pending = set(pending) - redundant
+    if pending:
+        message = f'{name}: {len(pending)} new domain rules held for review'
+        report(f'### {message}')
+        if os.getenv('GITHUB_ACTIONS') == 'true':
+            print(f'::warning::{message}. See the job summary.')
+        for rule in sorted(pending):
+            report(f'- `{rule}`')
+        report('')
+    return incoming - redundant - pending
+
+
 def generate(data, old):
     def combine(keys):
         return set().union(*(data[n] for n in keys))
@@ -164,6 +190,8 @@ def generate(data, old):
         else:
             rows = data[k]
         out[k] = adjust(k, rows)
+        if k in SPECIAL:
+            out[k] = service_candidates(k, old[k], out[k])
     for name, specific in [('Apple', 'iCloud'), ('Microsoft', 'OneDrive')]:
         other = out[specific]
         out[name] = {s for s in out[name] - other if not (

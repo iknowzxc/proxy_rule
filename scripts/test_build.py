@@ -45,6 +45,57 @@ class Tests(unittest.TestCase):
         self.assertFalse(b.adjust('AI', incoming) & incoming)
         self.assertTrue(b.review('AI', old, old | {'DOMAIN,unknown-service.googleapis.com'}))
 
+    def test_redundant_service_subdomains(self):
+        import build as b
+        old = b.current()
+        inputs = {name: set() for name in b.source_map()}
+        inputs['MetaAI'] = old['AI']
+        extra = {'DOMAIN-SUFFIX,ads-api.tiktok.com', 'DOMAIN-SUFFIX,ads-sg.tiktok.com',
+                 'DOMAIN-SUFFIX,ads.tiktok.com', 'DOMAIN-SUFFIX,analytics-sg.tiktok.com',
+                 'DOMAIN,api.ads.tiktok.com'}
+        inputs['MetaTK'] = old['TikTok'] | extra
+        result = b.generate(inputs, old)
+        self.assertEqual(result['TikTok'], old['TikTok'])
+        self.assertEqual(result['AI'], old['AI'])
+        self.assertTrue(b.matches(result['TikTok'], 'api.ads.tiktok.com'))
+
+    def test_pending_services_keep_previous_routes_and_allow_safe_updates(self):
+        import build as b
+        import tempfile
+        old = b.current()
+        inputs = {name: set() for name in b.source_map()}
+        inputs.update({k: old[k] for k in b.AUTO})
+        pending = {'DOMAIN-SUFFIX,overlap.example', 'DOMAIN-SUFFIX,pending-ai.example'}
+        inputs['MetaAI'] = old['AI'] | pending | {'DOMAIN,already-covered.openai.com'}
+        inputs['MetaTK'] = old['TikTok'] | {'DOMAIN-SUFFIX,nottiktok.example.com'}
+        old['GlobalProxy'].add('DOMAIN-SUFFIX,overlap.example')
+        inputs['GFW'] = old['GlobalProxy'] | {'DOMAIN,extra.example.org'}
+        inputs['Microsoft'] = old['Microsoft'] | {'DOMAIN-SUFFIX,pending-ai.example'}
+        with patch('build.report') as log, tempfile.TemporaryDirectory() as temp:
+            result = b.generate(inputs, old)
+            self.assertEqual(result['AI'], old['AI'])
+            self.assertEqual(result['TikTok'], old['TikTok'])
+            self.assertIn('DOMAIN-SUFFIX,pending-ai.example', result['Microsoft'])
+            self.assertIn('DOMAIN-SUFFIX,overlap.example', result['GlobalProxy'])
+            b.stage(old, result, Path(temp))
+            self.assertIn('DOMAIN,extra.example.org', (Path(temp) / 'GlobalProxy.list').read_text('utf8'))
+            for item in pending | {'DOMAIN-SUFFIX,nottiktok.example.com'}:
+                self.assertIn(item, str(log.call_args_list))
+
+    def test_pending_services_do_not_bypass_blockers(self):
+        import build as b
+        old = b.current()
+        pending = {'DOMAIN-SUFFIX,pending-ai.example'}
+        for changes in [{'DOMAIN-SUFFIX,googleapis.com'}, {'DOMAIN-SUFFIX,com'},
+                        {'DOMAIN-KEYWORD,broad'}, {'IP-CIDR,0.0.0.0/0,no-resolve'},
+                        {'DOMAIN-SUFFIX,chatgpt.com'},
+                        {f'DOMAIN-SUFFIX,a{i}.chatgpt.com' for i in range(100)}]:
+            with self.subTest(change=min(changes)):
+                inputs = {name: set() for name in b.source_map()}
+                inputs['MetaAI'] = (old['AI'] ^ changes) | pending
+                result = b.generate(inputs, old)
+                self.assertTrue(b.assess('AI', old['AI'], result['AI'])[0])
+
     def test_existing_lists(self):
         import build as b
         for k in b.ORDER:
